@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FlashMath</title>
+    <link rel="stylesheet" href="design/estilo.css">
+</head>
+<body>
+
+    <div id="barra-superior" class="barra-topo oculto">
+        <button id="btn-pausar" class="btn-amarelo" data-i18n="pausar" onclick="pausarJogo()">PAUSAR (ESC)</button>
+        <button id="btn-voltar-topo" class="btn-vermelho oculto" style="padding: 10px 16px;" data-i18n="voltar_menu" onclick="voltarAoMenu()">VOLTAR AO MENU</button>
+        <button class="btn-vermelho" style="padding: 10px 16px;" data-i18n="sair" onclick="voltarAoMenu()">SAIR</button>
+    </div>
+
+    <div id="tela-menu" class="tela">
+        <div class="painel-menu">
+            <div class="titulo-menu">FLASHMATH</div>
+            <div class="subtitulo-menu">Soma  |  Subtracao  |  Multiplicacao  |  Divisao  |  Negativos</div>
+
+            <div id="menu-bloco-moderno">
+                <button class="btn-grande btn-verde btn-jogar-destaque" onclick="abrirSelecaoModos()">JOGAR</button>
+                <div class="grade-menu-secundario">
+                    <button class="btn-grande btn-secundario-menu" data-i18n="perfil" onclick="abrirTelaPerfil()">PERFIL</button>
+                    <button class="btn-grande btn-secundario-menu" data-i18n="loja" onclick="abrirTelaLoja()">LOJA</button>
+                    <button class="btn-grande btn-secundario-menu" style="grid-column: span 2;" data-i18n="config" onclick="abrirTelaConfig()">CONFIGURACAO</button>
+                </div>
+            </div>
+
+            <div id="menu-bloco-classico" class="oculto">
+                <button class="btn-grande btn-verde" data-i18n="play" onclick="abrirEscolhaInfinito()">PLAY (MODO INFINITO)</button>
+                <button class="btn-grande btn-ciano" data-i18n="historia" onclick="abrirModoHistoria()">MODO HISTORIA</button>
+                <button class="btn-grande btn-classico-magenta" data-i18n="pratica" onclick="abrirModoPratica()">PRATICA</button>
+                <button class="btn-grande btn-classico-laranja" data-i18n="perfil" onclick="abrirTelaPerfil()">PERFIL</button>
+                <button class="btn-grande btn-classico-dourado" data-i18n="loja" onclick="abrirTelaLoja()">LOJA</button>
+                <button class="btn-grande btn-secundario-menu" style="margin-bottom: 0;" data-i18n="config" onclick="abrirTelaConfig()">CONFIGURACAO</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tela-selecao-modos" class="tela oculto">
+        <div class="container-modos">
+            <h1 class="txt-ciano" style="font-size: 34px; margin-bottom: 8px;">SELECIONE O MODO DE JOGO</h1>
+            <p style="color: #94a3b8; font-size: 15px;">Escolha seu desafio e teste sua velocidade mental</p>
+            <div class="grade-modos-horizontal">
+                <div class="card-modo modo-historia" onclick="abrirModoHistoria()">
+                    <div><div class="titulo-modo txt-ciano" data-i18n="historia">MODO HISTORIA</div><div class="desc-modo">Avance pelos niveis, ganhe XP e enfrente o Boss Cisao no Nivel 5.</div></div>
+                    <span class="tag-modo txt-ciano">CAMPANHA</span>
+                </div>
+                <div class="card-modo modo-pratica" onclick="abrirModoPratica()">
+                    <div><div class="titulo-modo txt-ciano" data-i18n="pratica">PRATICA</div><div class="desc-modo">Treine operacoes especificas, negativos, decimais e regras de sinais.</div></div>
+                    <span class="tag-modo txt-ciano">PERSONALIZADO</span>
+                </div>
+                <div class="card-modo modo-infinito" onclick="abrirEscolhaInfinito()">
+                    <div><div class="titulo-modo txt-verde">INFINITO</div><div class="desc-modo">Desafie seus limites no Speed Blitz ou no Tempo Acumulado.</div></div>
+                    <span class="tag-modo txt-verde">2 SUBMODOS</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tela-config" class="tela oculto">
+        <div class="painel-perfil" style="max-width: 600px;">
+            <h1 style="color: #f8fafc; font-size: 28px; margin-bottom: 14px;" data-i18n="titulo_config">CONFIGURACAO</h1>
+            <div class="opcoes-grid" style="margin-top: 0; margin-bottom: 18px;">
+                <button id="tab-cfg-controle" class="btn-toggle ativo" data-i18n="aba_controle" onclick="trocarAbaConfig('controle')">PAINEL DE CONTROLE</button>
+                <button id="tab-cfg-creditos" class="btn-toggle" data-i18n="aba_creditos" onclick="trocarAbaConfig('creditos')">CREDITOS</button>
+            </div>
+
+            <div id="painel-cfg-controle">
+                <div class="card-stat" style="margin-bottom: 12px; padding: 14px;">
+                    <div class="stat-label" style="font-size: 13px; color: #38bdf8;" data-i18n="lbl_volume">VOLUME DOS EFEITOS SONOROS</div>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 8px;">
+                        <input id="rng-volume" type="range" min="0" max="100" value="100" style="flex: 1; accent-color: #38bdf8; cursor: pointer;" oninput="alterarVolumeUI(this.value)">
+                        <span id="lbl-volume-pct" class="txt-ciano" style="font-weight: bold; min-width: 46px;">100%</span>
+                    </div>
+                </div>
+                <div class="card-stat" style="margin-bottom: 12px; padding: 14px;">
+                    <div class="stat-label" style="font-size: 13px; color: #38bdf8; margin-bottom: 10px;" data-i18n="lbl_layout">MODELO DE TEXTO E INTERFACE</div>
+                    <div class="opcoes-grid" style="margin: 0; gap: 8px;">
+                        <button id="lay-moderno" class="btn-toggle ativo" style="padding: 10px 8px; font-size: 12px;" data-i18n="lay_moderno" onclick="selecionarLayout('moderno')">MODERNO (TECNOLOGICO)</button>
+                        <button id="lay-classico" class="btn-toggle" style="padding: 10px 8px; font-size: 12px;" data-i18n="lay_classico" onclick="selecionarLayout('classico')">CLASSICO (ORIGINAL)</button>
+                    </div>
+                </div>
+                <div class="card-stat" style="margin-bottom: 12px; padding: 14px;">
+                    <div class="stat-label" style="font-size: 13px; color: #38bdf8; margin-bottom: 10px;" data-i18n="lbl_modelo">VARIEDADE DE COR</div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                        <button id="cor-azul" class="btn-toggle ativo" style="padding: 10px 6px; font-size: 12px;" data-i18n="mod_azul" onclick="selecionarCor('azul')">AZUL MODERNO</button>
+                        <button id="cor-preto" class="btn-toggle" style="padding: 10px 6px; font-size: 12px;" data-i18n="mod_preto" onclick="selecionarCor('preto')">PRETO PURO</button>
+                        <button id="cor-neon" class="btn-toggle" style="padding: 10px 6px; font-size: 12px;" data-i18n="mod_neon" onclick="selecionarCor('neon')">NEON ORIGINAL</button>
+                    </div>
+                </div>
+                <div class="card-stat" style="padding: 14px;">
+                    <div class="stat-label" style="font-size: 13px; color: #38bdf8; margin-bottom: 10px;" data-i18n="lbl_idioma">IDIOMA DO JOGO</div>
+                    <div class="opcoes-grid" style="margin: 0; gap: 8px;">
+                        <button id="lang-pt_br" class="btn-toggle ativo" style="padding: 10px; font-size: 13px;" onclick="selecionarIdioma('pt_br')">PORTUGUES (BR)</button>
+                        <button id="lang-pt_pt" class="btn-toggle" style="padding: 10px; font-size: 13px;" onclick="selecionarIdioma('pt_pt')">PORTUGAL (PT)</button>
+                        <button id="lang-en" class="btn-toggle" style="padding: 10px; font-size: 13px;" onclick="selecionarIdioma('en')">ENGLISH</button>
+                        <button id="lang-es" class="btn-toggle" style="padding: 10px; font-size: 13px;" onclick="selecionarIdioma('es')">ESPANOL</button>
+                        <button id="lang-de" class="btn-toggle" style="padding: 10px; font-size: 13px; grid-column: span 2;" onclick="selecionarIdioma('de')">DEUTSCH (ALEMAO)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="painel-cfg-creditos" class="oculto">
+                <div class="card-stat" style="padding: 22px 18px; border-color: #38bdf8; text-align: left;">
+                    <div style="text-align: center; margin-bottom: 14px;">
+                        <div style="color: #38bdf8; font-size: 12px; font-weight: bold;" data-i18n="creditos_cargo">DESENVOLVEDOR & CRIADOR</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #ffffff; margin-top: 2px;">GABRIEL KAYLO DA SILVA CRUZ</div>
+                        <div style="color: #94a3b8; font-size: 14px; font-weight: bold; margin-top: 4px; user-select: text;">Instagram: @kg_kaylo</div>
+                        <div style="color: #34d399; font-size: 12px; font-weight: bold; margin-top: 6px; user-select: text; word-break: break-all;">Pix (Chave Aleatoria): 699d4c1c-6eb9-489a-9b19-9db0b7af09c9</div>
+                    </div>
+                    <p style="color: #cbd5e1; font-size: 14px; line-height: 1.6; margin-bottom: 16px;" data-i18n="creditos_texto">
+                        Ola, meu nome completo e Gabriel Kaylo da Silva Cruz, tenho 16 anos e sou o criador/desenvolvedor do FlashMath. Sempre gostei de matematica e programacao! Se quiser me apoiar e me motivar a fazer novas atualizacoes, qualquer contribuicao via Pix ajuda muito — e se tiver sugestoes, me chame no Instagram!
+                    </p>
+                    <div id="msg-copia-cred" class="txt-verde" style="font-size: 12px; font-weight: bold; text-align: center; min-height: 18px; margin-bottom: 8px;"></div>
+                    <button class="btn-grande btn-verde" style="font-size: 14px; padding: 13px; margin-bottom: 10px;" data-i18n="copiar_pix" onclick="copiarTextoCreditos('699d4c1c-6eb9-489a-9b19-9db0b7af09c9', 'Chave Pix copiada com sucesso!')">COPIAR CHAVE PIX ALEATORIA</button>
+                    <button class="btn-grande btn-ciano" style="font-size: 14px; padding: 13px; margin-bottom: 0;" data-i18n="copiar_insta" onclick="copiarTextoCreditos('@kg_kaylo', 'Instagram copiado: @kg_kaylo')">COPIAR INSTAGRAM (@kg_kaylo)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tela-loja" class="tela oculto">
+        <div class="painel-loja-claro">
+            <h1 style="color: #0f172a; font-size: 32px; font-weight: 900; letter-spacing: 1px;">LOJA</h1>
+            <div style="display: flex; justify-content: center; gap: 18px; font-size: 13px; font-weight: bold; color: #0284c7; margin-top: 6px;">
+                <span id="loja-saldo-moedas">MOEDAS: 0</span>
+                <span id="loja-saldo-nivel">NIVEL: 1</span>
+            </div>
+            <div class="abas-loja-horizontal">
+                <button id="tab-loja-fases" class="btn-aba-loja ativo" onclick="trocarAbaLoja('fases')">FASES</button>
+                <button id="tab-loja-upgrades" class="btn-aba-loja" onclick="trocarAbaLoja('upgrades')">UPGRADES</button>
+                <button id="tab-loja-passe" class="btn-aba-loja" onclick="trocarAbaLoja('passe')">PROGRESSAO ARITMETICA</button>
+                <button id="tab-loja-titulos" class="btn-aba-loja" onclick="trocarAbaLoja('titulos')">TITULOS</button>
+                <button id="tab-loja-temas" class="btn-aba-loja" onclick="trocarAbaLoja('temas')">TEMAS</button>
+            </div>
+            <div id="loja-feedback" style="font-size: 13px; font-weight: bold; min-height: 20px; margin-bottom: 10px;"></div>
+            <div id="loja-conteudo" class="lista-loja-scroll"></div>
+        </div>
+    </div>
+
+    <div id="modal-escolha-infinito" class="overlay oculto" style="z-index: 40;">
+        <div class="caixa-modal" style="border-color: #34d399;">
+            <h2 class="txt-verde" style="font-size: 26px; margin-bottom: 10px;" data-i18n="inf_titulo">MODO INFINITO</h2>
+            <p style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;" data-i18n="inf_desc">Escolha o estilo de partida:</p>
+            <button class="btn-grande btn-verde" style="font-size: 16px; padding: 14px;" onclick="iniciarModoInfinito('blitz')">
+                SPEED BLITZ
+                <div style="font-size: 11px; font-weight: normal; margin-top: 4px;" data-i18n="blitz_desc">Tempo renova a cada conta e fica mais rapido</div>
+            </button>
+            <button class="btn-grande btn-ciano" style="font-size: 16px; padding: 14px;" onclick="iniciarModoTempoAcumulado()">
+                <span data-i18n="acum_titulo">TEMPO ACUMULADO</span>
+                <div style="font-size: 11px; font-weight: normal; margin-top: 4px;" data-i18n="acum_desc">Comeca com 30s e ganha +2s a cada acerto</div>
+            </button>
+            <button class="btn-grande btn-vermelho" style="font-size: 14px; padding: 12px; margin-bottom: 0;" data-i18n="cancelar" onclick="document.getElementById('modal-escolha-infinito').classList.add('oculto')">CANCELAR</button>
+        </div>
+    </div>
+
+    <div id="tela-perfil" class="tela oculto">
+        <div class="painel-perfil">
+            <h1 class="txt-ciano" style="font-size: 30px; margin-bottom: 10px;" data-i18n="meu_perfil">MEU PERFIL</h1>
+            <div id="perf-titulo-equipado" class="badge-titulo oculto"></div>
+            <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-top: 8px;">
+                <span id="perf-nivel" class="txt-ciano">NIVEL 1</span>
+                <span id="perf-xp-texto" style="color: #94a3b8;">0 / 30 XP</span>
+            </div>
+            <div class="barra-xp-box"><div id="perf-xp-barra" class="barra-xp-fill"></div></div>
+            <div class="grade-stats">
+                <div class="card-stat"><div class="stat-label" data-i18n="dinheiro">DINHEIRO (MOEDAS)</div><div id="perf-dinheiro" class="stat-valor txt-amarelo">0</div></div>
+                <div class="card-stat"><div class="stat-label" data-i18n="tempo_jogo">TEMPO DE JOGO</div><div id="perf-tempo-jogo" class="stat-valor">0m 00s</div></div>
+                <div class="card-stat"><div class="stat-label" data-i18n="rec_blitz">RECORDE SPEED BLITZ</div><div id="perf-recorde-inf" class="stat-valor txt-verde">0 pts</div></div>
+                <div class="card-stat"><div class="stat-label" data-i18n="rec_acum">RECORDE ACUMULADO</div><div id="perf-recorde-acum" class="stat-valor txt-ciano">0 pts</div></div>
+                <div class="card-stat" style="grid-column: span 2;"><div class="stat-label" data-i18n="cisao_rapido">CISAO MAIS RAPIDO</div><div id="perf-tempo-cisao" class="stat-valor txt-roxo">Nao derrotado</div></div>
+            </div>
+            <button class="btn-grande btn-ciano" style="font-size: 16px; padding: 14px;" data-i18n="inventario" onclick="abrirTelaInventario()">INVENTARIO</button>
+            <button class="btn-grande btn-secundario-menu" style="font-size: 14px; padding: 13px; margin-bottom: 0;" data-i18n="backup" onclick="abrirModalBackupSave()">BACKUP / RESTAURAR SAVE</button>
+        </div>
+    </div>
+
+    <div id="modal-backup-save" class="overlay oculto" style="z-index: 40;">
+        <div class="caixa-modal">
+            <h2 class="txt-ciano" style="font-size: 22px; margin-bottom: 8px;">SALVAR / RESTAURAR PROGRESSO</h2>
+            <p style="color: #94a3b8; font-size: 12px; margin-bottom: 12px;">Copie seu codigo para guardar seu progresso ou cole um codigo abaixo para restaurar:</p>
+            <textarea id="txt-codigo-save" class="lousa-textarea" style="height: 85px; font-size: 12px; margin-bottom: 12px;" placeholder="Cole aqui o codigo de save..."></textarea>
+            <div id="msg-backup-save" class="txt-verde" style="font-size: 12px; font-weight: bold; min-height: 18px; margin-bottom: 12px;"></div>
+            <button class="btn-grande btn-ciano" style="font-size: 14px; padding: 12px;" onclick="copiarCodigoSave()">COPIAR MEU CODIGO</button>
+            <button class="btn-grande btn-verde" style="font-size: 14px; padding: 12px;" onclick="restaurarCodigoSave()">RESTAURAR CODIGO COLADO</button>
+            <button class="btn-grande btn-vermelho" style="font-size: 14px; padding: 10px; margin-bottom: 0;" onclick="document.getElementById('modal-backup-save').classList.add('oculto')">FECHAR</button>
+        </div>
+    </div>
+
+    <div id="tela-inventario" class="tela oculto">
+        <div class="painel-perfil">
+            <h1 class="txt-ciano" style="font-size: 30px; margin-bottom: 8px;" data-i18n="inventario">INVENTARIO</h1>
+            <p style="color: #94a3b8; font-size: 13px; margin-bottom: 16px;">Equipe seus titulos e escolha se deseja exibir no perfil:</p>
+            <button id="chk-mostrar-titulo" class="btn-toggle ativo" style="width: 100%; margin-bottom: 16px;" onclick="alternarExibirTituloPerfil()">EXIBINDO NO PERFIL: SIM</button>
+            <div id="lista-inventario"></div>
+            <button class="btn-grande btn-secundario-menu" style="font-size: 16px; padding: 14px; margin-top: 16px; margin-bottom: 0;" onclick="abrirTelaPerfil()">VOLTAR AO PERFIL</button>
+        </div>
+    </div>
+    <div id="tela-pratica" class="tela oculto">
+        <div class="container-pratica">
+            <h1 class="txt-ciano" style="font-size: 34px;">MODO PERSONALIZADO</h1>
+            <div class="lista-operacoes">
+                <button class="btn-operacao" onclick="abrirConfigPratica('+')">SOMA ( + )</button>
+                <button class="btn-operacao" onclick="abrirConfigPratica('-')">SUBTRACAO ( - )</button>
+                <button class="btn-operacao" onclick="abrirConfigPratica('/')">DIVISAO ( ÷ )</button>
+                <button class="btn-operacao" onclick="abrirConfigPratica('*')">MULTIPLICACAO ( x )</button>
+            </div>
+            <div class="bloco-sinais">
+                <div class="titulo-sinais">REGRAS DE SINAIS</div>
+                <div class="grade-sinais">
+                    <div class="card-regra">
+                        <div class="cabecalho-regra">SOMA E SUBTRACAO</div>
+                        <div class="linha-regra"><span class="sinal-tag txt-verde">+  com  +  ->  SOMA (+)</span><span class="exemplo-tag">5 + 3 = 8</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-vermelho">-  com  -  ->  SOMA (-)</span><span class="exemplo-tag">-5 - 3 = -8</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-amarelo">+  com  -  ->  SUBTRAI</span><span class="exemplo-tag">7 + (-4) = 3</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-amarelo">-  com  +  ->  SUBTRAI</span><span class="exemplo-tag">-7 + 4 = -3</span></div>
+                    </div>
+                    <div class="card-regra">
+                        <div class="cabecalho-regra">MULTIPLICACAO E DIVISAO</div>
+                        <div class="linha-regra"><span class="sinal-tag txt-verde">(+)  e  (+)  ->  +</span><span class="exemplo-tag">4 x 2 = 8</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-verde">(-)  e  (-)  ->  +</span><span class="exemplo-tag">(-4) x (-2) = 8</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-vermelho">(+)  e  (-)  ->  -</span><span class="exemplo-tag">4 x (-2) = -8</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-vermelho">(-)  e  (+)  ->  -</span><span class="exemplo-tag">(-8) ÷ 2 = -4</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-config-pratica" class="overlay oculto">
+        <div class="caixa-modal">
+            <h2 class="txt-ciano" style="font-size: 24px; margin-bottom: 6px;">CONFIGURAR TREINO</h2>
+            <p style="color: #94a3b8; font-size: 13px;">Selecione as operacoes e regras:</p>
+            <div class="opcoes-grid">
+                <button id="tog-soma" class="btn-toggle" onclick="alternarOpPratica('+')">SOMA ( + )</button>
+                <button id="tog-sub" class="btn-toggle" onclick="alternarOpPratica('-')">SUBTRACAO ( - )</button>
+                <button id="tog-div" class="btn-toggle" onclick="alternarOpPratica('/')">DIVISAO ( ÷ )</button>
+                <button id="tog-mult" class="btn-toggle" onclick="alternarOpPratica('*')">MULTIPLICACAO ( x )</button>
+            </div>
+            <div class="linha-config"><span>JOGO DE SINAIS (NEGATIVOS)</span><button id="btn-tog-sinais" class="btn-toggle" style="padding: 8px 16px;" onclick="alternarFlagPratica('sinais')">NAO</button></div>
+            <div class="linha-config"><span>NUMEROS DECIMAIS</span><button id="btn-tog-decimais" class="btn-toggle" style="padding: 8px 16px;" onclick="alternarFlagPratica('decimais')">NAO</button></div>
+            <div class="linha-config"><span>TEMPO (SEGUNDOS)</span><input id="inp-tempo-pratica" class="input-tempo-config" type="number" min="0" max="120" value="15"></div>
+            <p style="color: #64748b; font-size: 11px; margin-bottom: 18px;">(Digite 0 para praticar sem limite de tempo)</p>
+            <button class="btn-grande btn-verde" style="font-size: 16px; padding: 14px;" onclick="iniciarModoPratica()">COMECAR PRATICA</button>
+            <button class="btn-grande btn-vermelho" style="font-size: 15px; padding: 12px; margin-bottom: 0;" onclick="fecharConfigPratica()">CANCELAR</button>
+        </div>
+    </div>
+
+    <div id="tela-historia" class="tela oculto">
+        <div class="container-fases">
+            <h1 class="txt-ciano" style="font-size: 34px; margin-bottom: 8px;" data-i18n="historia">MODO HISTORIA</h1>
+            <p style="color: #94a3b8; font-size: 15px;">Complete cada nivel para desbloquear o proximo. Enfrente Cisao no Nivel 5!</p>
+            <div id="grade-fases" class="grade-fases"></div>
+        </div>
+    </div>
+
+    <div id="tela-jogo" class="tela oculto">
+        <div class="container-jogo">
+            <div id="painel-boss" class="painel-boss oculto">
+                <div class="txt-roxo" style="font-size: 22px; font-weight: bold;">BOSS: CISAO</div>
+                <div id="lbl-hp-boss" style="font-size: 13px; font-weight: bold; margin-top: 6px;">HP DE CISAO: 100 / 100 | QUESTAO 1 / 10</div>
+                <div class="borda-barra"><div id="barra-hp-boss" class="preenchimento-hp"></div></div>
+            </div>
+            <div id="placar-normal" class="placar-box">
+                <span id="lbl-esq" class="txt-amarelo">RECORDE: 0</span>
+                <span id="lbl-dir" class="txt-verde">PONTOS: 0</span>
+            </div>
+            <div id="lbl-nivel" class="txt-ciano" style="font-size: 20px; font-weight: bold; margin-bottom: 6px;">NIVEL 1</div>
+            <div id="lbl-aviso-memoria" class="aviso-memoria"></div>
+            <div id="lbl-expressao" class="expressao">Carregando...</div>
+            <div id="box-barra-tempo" class="borda-barra" style="height: 16px;"><div id="barra-tempo" class="preenchimento-tempo"></div></div>
+            <div id="lbl-cronometro" class="txt-vermelho" style="font-size: 18px; font-weight: bold; margin-top: 8px;">15s</div>
+            <div class="txt-ciano" style="margin-top: 14px; font-size: 15px;" data-i18n="sua_resposta">Sua resposta:</div>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin: 10px 0 22px 0;">
+                <button type="button" class="btn-secundario-menu" style="padding: 12px 16px; font-size: 20px; min-width: 58px;" onclick="alternarSinalResposta()">+/-</button>
+                <input id="txt-resposta" class="campo-resposta" style="margin: 0; width: 200px;" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+            </div>
+            <div><button class="btn-grande btn-verde" style="font-size: 16px; padding: 14px;" data-i18n="responder" onclick="verificarResposta()">RESPONDER</button></div>
+        </div>
+    </div>
+
+    <div id="modal-pausa" class="overlay oculto">
+        <div class="caixa-modal">
+            <h2 class="txt-ciano" style="font-size: 32px; margin-bottom: 12px;">JOGO PAUSADO</h2>
+            <p id="aviso-pausa" style="color: #94a3b8; font-size: 14px; margin-bottom: 28px;"></p>
+            <button class="btn-grande btn-verde" style="font-size: 16px;" onclick="continuarPausa()">CONTINUAR</button>
+            <button class="btn-grande btn-vermelho" style="font-size: 16px; margin-bottom: 0;" data-i18n="voltar_menu" onclick="voltarAoMenu()">VOLTAR AO MENU</button>
+        </div>
+    </div>
+
+    <div id="modal-fim" class="overlay oculto">
+        <div id="caixa-fim" class="caixa-modal">
+            <h2 id="titulo-fim" style="font-size: 26px; margin-bottom: 14px;">FIM DE JOGO</h2>
+            <p id="detalhe-fim" style="color: #cbd5e1; font-size: 15px; margin-bottom: 28px;"></p>
+            <button id="btn-fim-primario" class="btn-grande btn-ciano" style="font-size: 16px;">TENTAR NOVAMENTE</button>
+            <button class="btn-grande btn-vermelho" style="font-size: 16px; margin-bottom: 0;" data-i18n="voltar_menu" onclick="voltarAoMenu()">VOLTAR AO MENU</button>
+        </div>
+    </div>
+
+    <div id="lousa-flutuante" class="lousa-widget oculto">
+        <button id="lousa-alca" class="lousa-alca" type="button" onclick="alternarLousa()"><span>LOUSA</span><span id="lousa-seta">▼</span></button>
+        <div id="lousa-quadro" class="lousa-quadro oculto">
+            <div class="lousa-controles">
+                <button class="btn-lousa-acao" type="button" onclick="desfazerLousa()">DESFAZER</button>
+                <button class="btn-lousa-acao" type="button" onclick="limparLousa()">LIMPAR</button>
+            </div>
+            <textarea id="lousa-texto" class="lousa-textarea" placeholder="Rascunho: 12 + 8 = 20..." oninput="registrarDigitacaoLousa()"></textarea>
+        </div>
+    </div>
+
+    <div id="modal-cisao-lousa" class="overlay overlay-preto oculto" style="z-index: 30;">
+        <div class="caixa-modal" style="border-color: #f87171; background-color: #000000;">
+            <h2 class="txt-vermelho" style="font-size: 26px; margin-bottom: 18px;">RAPAZ FORÇA A MENTE, VAI CONTINUAR?</h2>
+            <button class="btn-grande btn-verde" style="font-size: 16px;" onclick="responderCisaoLousa(true)">Sim, Cisao</button>
+            <button class="btn-grande btn-vermelho" style="font-size: 16px; margin-bottom: 0;" onclick="responderCisaoLousa(false)">Nao, tem que ter calculo</button>
+        </div>
+    </div>
+
+    <script src="sistema/seguranca.js"></script>
+    <script src="efeito/sons.js"></script>
+    <script src="sistema/config.js"></script>
+    <script src="sistema/perfil.js"></script>
+    <script src="sistema/loja.js"></script>
+    <script src="sistema/lousa.js"></script>
+    <script src="sistema/modo_infinito.js"></script>
+    <script src="sistema/modo_tempo_acumulado.js"></script>
+    <script src="sistema/modo_pratica.js"></script>
+    <script src="sistema/modo_historia.js"></script>
+    <script src="sistema/logica.js"></script>
+</body>
+</html>
