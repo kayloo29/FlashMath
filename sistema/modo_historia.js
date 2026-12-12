@@ -2,23 +2,31 @@ function abrirModoHistoria() {
     pararTimers();
     encerrarSessaoTempo();
     if (typeof esconderLousaTotalmente === "function") esconderLousaTotalmente();
+    if (typeof desativarVisualCisao === "function") desativarVisualCisao();
+    if (typeof desativarVisualRomel === "function") desativarVisualRomel();
     estado.jogoAtivo = false;
     document.getElementById("modal-fim").classList.add("oculto");
     document.getElementById("barra-superior").classList.remove("oculto");
     document.getElementById("btn-pausar").classList.add("oculto");
     document.getElementById("btn-voltar-topo").classList.remove("oculto");
+    document.getElementById("hud-boss-esq").classList.add("oculto");
+    document.getElementById("hud-boss-dir").classList.add("oculto");
 
     const grade = document.getElementById("grade-fases");
     grade.innerHTML = "";
-    const compradas = typeof ESTADO_LOJA !== "undefined" ? ESTADO_LOJA.fasesCompradas : [];
+    const compradas = typeof ESTADO_LOJA !== "undefined" ? ESTADO_LOJA.fasesCompradas : new Array();
 
     for (let n = 1; n <= 10; n++) {
         const card = document.createElement("div");
         card.className = "card-fase";
 
         if (n === 10) {
-            card.classList.add("bloqueado");
-            card.innerHTML = `<div class="titulo-card">NIVEL 10</div><div class="status-card txt-amarelo">EM BREVE</div>`;
+            const lib10 = typeof ESTADO_FASE10 !== "undefined" && ESTADO_FASE10.desbloqueada;
+            card.classList.add(lib10 ? "boss" : "bloqueado");
+            card.style.cursor = "pointer";
+            card.innerHTML = `<div class="titulo-card">${lib10 ? "BOSS: ???" : "???"}</div>
+                              <div class="status-card ${lib10 ? "txt-ciano" : "txt-amarelo"}">${lib10 ? "DISPONIVEL" : "INSERIR CODIGO"}</div>`;
+            card.onclick = () => abrirModalCodigoFase10();
         } else if (n >= 6 && n <= 9) {
             if (compradas.includes(n)) {
                 card.classList.add("disponivel");
@@ -45,8 +53,19 @@ function abrirModoHistoria() {
 }
 
 function iniciarFaseHistoria(fase) {
+    if (fase === 5 && typeof iniciarFase5Cisao === "function") {
+        iniciarFase5Cisao();
+        return;
+    }
+    if (fase === 10 && typeof abrirModalCodigoFase10 === "function") {
+        abrirModalCodigoFase10();
+        return;
+    }
+
     sons.iniciarContexto();
     pararTimers();
+    if (typeof desativarVisualCisao === "function") desativarVisualCisao();
+    if (typeof desativarVisualRomel === "function") desativarVisualRomel();
     estado.faseAtual = fase;
     estado.nivel = fase;
     estado.pontuacao = 0;
@@ -56,24 +75,13 @@ function iniciarFaseHistoria(fase) {
     estado.inicioPartidaMs = Date.now();
 
     prepararTelaJogo();
-
-    if (fase === 5) {
-        estado.modo = "historia_boss";
-        estado.vidaBoss = 100;
-        estado.totalQuestoesFase = 10;
-        estado.tempoRestante = 30;
-        estado.inicioCisaoMs = Date.now();
-        document.getElementById("placar-normal").classList.add("oculto");
-        document.getElementById("painel-boss").classList.remove("oculto");
-        atualizarBossUI();
-    } else {
-        estado.modo = "historia_normal";
-        estado.totalQuestoesFase = (fase === 6 || fase === 7) ? 3 : (fase === 8) ? 4 : (fase === 9) ? 5 : 5;
-        document.getElementById("painel-boss").classList.add("oculto");
-        document.getElementById("placar-normal").classList.remove("oculto");
-        document.getElementById("lbl-esq").textContent = `MODO HISTORIA - NIVEL ${fase}`;
-        document.getElementById("lbl-dir").textContent = `PROGRESSO: 0 / ${estado.totalQuestoesFase}`;
-    }
+    estado.modo = "historia_normal";
+    estado.totalQuestoesFase = (fase === 6 || fase === 7) ? 3 : (fase === 8) ? 4 : (fase === 9) ? 5 : 5;
+    document.getElementById("hud-boss-esq").classList.add("oculto");
+    document.getElementById("hud-boss-dir").classList.add("oculto");
+    document.getElementById("placar-normal").classList.remove("oculto");
+    document.getElementById("lbl-esq").textContent = `MODO HISTORIA - NIVEL ${fase}`;
+    document.getElementById("lbl-dir").textContent = `PROGRESSO: 0 / ${estado.totalQuestoesFase}`;
     proximaPergunta();
 }
 
@@ -116,21 +124,6 @@ function gerarExpressaoHistoria(fase) {
     return gerarPorGrau(fase);
 }
 
-function atualizarBossUI() {
-    const qExibir = Math.min(estado.questoesFase + 1, 10);
-    document.getElementById("lbl-hp-boss").textContent = `HP DE CISAO: ${estado.vidaBoss} / 100  |  QUESTAO ${qExibir} / 10`;
-    document.getElementById("barra-hp-boss").style.width = `${estado.vidaBoss}%`;
-}
-
-function obterMensagemBoss() {
-    const a = estado.questoesFase;
-    if (a <= 2) return "ESTUDE MAIS.";
-    if (a <= 4) return "VOCE ESTA COM SONO?";
-    if (a <= 6) return "O NERVOSISMO E UM GRANDE PROBLEMA.";
-    if (a <= 8) return "A ADRENALINA ESTA GRANDE... MAS NAO FOI O SUFICIENTE.";
-    return "QUASE LA! A ADRENALINA ESTA GRANDE, FALTOU APENAS UM GOLPE!";
-}
-
 function concluirFaseHistoria() {
     estado.jogoAtivo = false;
     encerrarSessaoTempo();
@@ -148,16 +141,4 @@ function concluirFaseHistoria() {
     const prox = estado.faseAtual + 1;
     if (prox > estado.nivelDesbloqueado && prox <= 9) { estado.nivelDesbloqueado = prox; salvarProgresso(); }
     exibirModalFim("NIVEL CONCLUIDO!", `Parabens! Nivel ${estado.faseAtual} completo (+${xpFase} XP e +${moedasFase} moedas)!`, false, () => abrirModoHistoria(), "CONTINUAR");
-}
-
-function derrotarBoss() {
-    estado.jogoAtivo = false;
-    encerrarSessaoTempo();
-    if (typeof esconderLousaTotalmente === "function") esconderLousaTotalmente();
-    sons.tocar("vitoria_boss");
-    const tempoCisao = (Date.now() - estado.inicioCisaoMs) / 1000;
-    if (typeof registrarTempoCisao === "function") registrarTempoCisao(tempoCisao);
-    if (typeof adicionarRecompensas === "function") adicionarRecompensas(150, 120);
-    if (estado.nivelDesbloqueado < 6) { estado.nivelDesbloqueado = 6; salvarProgresso(); }
-    exibirModalFim("CISAO DERROTADO!", `Tempo: ${tempoCisao.toFixed(1)}s! Voce ganhou +150 XP e +120 moedas!`, false, () => abrirModoHistoria(), "VOLTAR AS FASES");
 }

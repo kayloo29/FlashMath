@@ -118,17 +118,26 @@ function aplicarIdiomaUI() {
     document.querySelectorAll("[data-i18n]").forEach(el => {
         el.textContent = t(el.getAttribute("data-i18n"));
     });
-    ["pt_br", "pt_pt", "en", "es", "de"].forEach(cod => {
+    const cods = new Array("pt_br", "pt_pt", "en", "es", "de");
+    cods.forEach(cod => {
         const btn = document.getElementById("lang-" + cod);
         if (btn) btn.classList.toggle("ativo", idiomaAtual === cod);
     });
 }
 
 function aplicarVisualCompleto() {
-    document.body.classList.remove("cor-preto", "cor-neon", "layout-classico");
+    document.body.classList.remove(
+        "cor-preto", "cor-neon", "layout-classico",
+        "tema-loja-vermelho", "tema-loja-rosa", "tema-loja-amarelo", "tema-loja-verde", "tema-loja-marrom"
+    );
     if (corAtual === "preto") document.body.classList.add("cor-preto");
     else if (corAtual === "neon") document.body.classList.add("cor-neon");
     if (layoutAtual === "classico") document.body.classList.add("layout-classico");
+
+    const temaLoja = (typeof ESTADO_LOJA !== "undefined" && ESTADO_LOJA.temaEquipado)
+        ? ESTADO_LOJA.temaEquipado
+        : (localStorage.getItem("flashmath_pub_tema_eq") || "");
+    if (temaLoja) document.body.classList.add("tema-loja-" + temaLoja);
 
     const menuMod = document.getElementById("menu-bloco-moderno");
     const menuClass = document.getElementById("menu-bloco-classico");
@@ -136,23 +145,27 @@ function aplicarVisualCompleto() {
         menuMod.classList.toggle("oculto", layoutAtual === "classico");
         menuClass.classList.toggle("oculto", layoutAtual !== "classico");
     }
-    ["azul", "preto", "neon"].forEach(c => {
+    const cores = new Array("azul", "preto", "neon");
+    cores.forEach(c => {
         const btn = document.getElementById("cor-" + c);
         if (btn) btn.classList.toggle("ativo", corAtual === c);
     });
-    ["moderno", "classico"].forEach(l => {
+    const layouts = new Array("moderno", "classico");
+    layouts.forEach(l => {
         const btn = document.getElementById("lay-" + l);
         if (btn) btn.classList.toggle("ativo", layoutAtual === l);
     });
 }
 
 function selecionarCor(cor) {
-    if (!["azul", "preto", "neon"].includes(cor)) return;
+    const validas = new Array("azul", "preto", "neon");
+    if (!validas.includes(cor)) return;
     corAtual = cor; localStorage.setItem("flashmath_pub_cor", cor); aplicarVisualCompleto();
 }
 
 function selecionarLayout(layout) {
-    if (!["moderno", "classico"].includes(layout)) return;
+    const validos = new Array("moderno", "classico");
+    if (!validos.includes(layout)) return;
     layoutAtual = layout; localStorage.setItem("flashmath_pub_layout", layout); aplicarVisualCompleto();
 }
 
@@ -162,7 +175,7 @@ function selecionarIdioma(cod) {
     aplicarIdiomaUI(); if (typeof atualizarUIPerfil === "function") atualizarUIPerfil();
 }
 
-function abrirTelaConfig() {
+function abrirTelaConfig(abaInicial = "controle") {
     if (typeof pararTimers === "function") pararTimers();
     if (typeof esconderLousaTotalmente === "function") esconderLousaTotalmente();
     if (typeof estado !== "undefined") estado.jogoAtivo = false;
@@ -177,7 +190,10 @@ function abrirTelaConfig() {
     document.getElementById("msg-copia-cred").textContent = "";
 
     aplicarIdiomaUI(); aplicarVisualCompleto();
-    mostrarTela("tela-config"); trocarAbaConfig("controle");
+    mostrarTela("tela-config"); trocarAbaConfig(abaInicial);
+}
+function abrirTelaCreditosDireto() {
+    abrirTelaConfig("creditos");
 }
 
 function trocarAbaConfig(aba) {
@@ -197,6 +213,96 @@ function copiarTextoCreditos(texto, aviso) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).catch(() => {});
     const lbl = document.getElementById("msg-copia-cred");
     if (lbl) lbl.textContent = aviso;
+}
+
+function abrirModalNovidades() {
+    const notaSalva = localStorage.getItem("flashmath_pub_avaliacao_v6") || "";
+    const lbl = document.getElementById("msg-avaliacao-update");
+    if (lbl) lbl.textContent = notaSalva ? `Sua avaliacao registrada: ${notaSalva}` : "";
+    document.getElementById("modal-novidades").classList.remove("oculto");
+}
+
+function avaliarUpdate(nota) {
+    localStorage.setItem("flashmath_pub_avaliacao_v6", nota);
+    const lbl = document.getElementById("msg-avaliacao-update");
+    if (lbl) lbl.textContent = `Obrigado pelo feedback! Avaliacao salva: ${nota}`;
+}
+
+const CODIGOS_PROMO_INFO = new Array(
+    { chave: "ROMEL", tituloId: "aprendiz_romel", moedas: 200, xp: 200, desc: "ROMEL — +200 moedas, +200 XP e Titulo 'Aprendiz de Romel'" },
+    { chave: "CISAO", tituloId: "aprendiz_cisao", moedas: 200, xp: 200, desc: "CISÃO — +200 moedas, +200 XP e Titulo 'Aprendiz de cisão'" },
+    { chave: "UPDATE6", tituloId: "atualizacao_6", moedas: 0, xp: 0, desc: "UPDATE6 — Titulo exclusivo 'Atualização 6'" },
+    { chave: "MATEMATICA", tituloId: "titulo_flashmath", moedas: 200, xp: 200, desc: "MATEMÁTICA — +200 moedas, +200 XP e Titulo 'FlashMath'" },
+    { chave: "CRAQUE DE CALCULO", tituloId: "craque_calculo", moedas: 200, xp: 200, desc: "CRAQUE DE CALCULO — +200 moedas, +200 XP e Titulo 'Craque de Calculo'" }
+);
+
+function normalizarCodigoPromo(txt) {
+    return txt.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function abrirModalCodigosPromo() {
+    const usados = JSON.parse(localStorage.getItem("flashmath_pub_codigos_usados") || "[]");
+    const boxLista = document.getElementById("lista-codigos-disponiveis");
+    const msg = document.getElementById("msg-codigo-promo");
+    const inp = document.getElementById("inp-codigo-promo");
+    if (msg) msg.textContent = "";
+    if (inp) inp.value = "";
+
+    if (boxLista) {
+        if (perfil.nivel < 5) {
+            boxLista.innerHTML = `<div class="txt-amarelo" style="font-size:12px;font-weight:bold;padding:10px;">Alcance o Nivel 5 no perfil para visualizar e resgatar os codigos! (Atual: Nivel ${perfil.nivel})</div>`;
+        } else {
+            boxLista.innerHTML = CODIGOS_PROMO_INFO.map(c => {
+                const jaUsou = usados.includes(c.chave);
+                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:12px;">
+                    <span style="text-align:left;color:#cbd5e1;">${c.desc}</span>
+                    <span class="${jaUsou ? "txt-verde" : "txt-ciano"}" style="font-weight:bold;margin-left:8px;">${jaUsou ? "USADO" : "DISPONIVEL"}</span>
+                </div>`;
+            }).join("");
+        }
+    }
+    document.getElementById("modal-codigos-promo").classList.remove("oculto");
+}
+
+function resgatarCodigoPromo() {
+    const msg = document.getElementById("msg-codigo-promo");
+    if (perfil.nivel < 5) {
+        msg.className = "txt-vermelho";
+        msg.textContent = `Requer no minimo Nivel 5 no perfil! (Atual: Nivel ${perfil.nivel})`;
+        return;
+    }
+    const raw = document.getElementById("inp-codigo-promo").value || "";
+    const norm = normalizarCodigoPromo(raw);
+    const encontrado = CODIGOS_PROMO_INFO.find(c => c.chave === norm);
+
+    if (!encontrado) {
+        msg.className = "txt-vermelho";
+        msg.textContent = "Codigo invalido! Confira a lista acima.";
+        return;
+    }
+
+    const usados = JSON.parse(localStorage.getItem("flashmath_pub_codigos_usados") || "[]");
+    if (usados.includes(encontrado.chave)) {
+        msg.className = "txt-amarelo";
+        msg.textContent = "Voce ja resgatou este codigo nesta conta!";
+        return;
+    }
+
+    usados.push(encontrado.chave);
+    localStorage.setItem("flashmath_pub_codigos_usados", JSON.stringify(usados));
+
+    if (encontrado.tituloId && !perfil.titulosDesbloqueados.includes(encontrado.tituloId)) {
+        perfil.titulosDesbloqueados.push(encontrado.tituloId);
+    }
+    if (encontrado.moedas > 0 || encontrado.xp > 0) {
+        adicionarRecompensas(encontrado.xp, encontrado.moedas);
+    } else {
+        salvarPerfilLocal();
+    }
+
+    abrirModalCodigosPromo();
+    msg.className = "txt-verde";
+    msg.textContent = `Codigo ${encontrado.chave} resgatado com sucesso! Confira seu Inventario.`;
 }
 
 window.addEventListener("DOMContentLoaded", () => { aplicarVisualCompleto(); aplicarIdiomaUI(); });

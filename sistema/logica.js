@@ -22,7 +22,7 @@ const estado = {
     timerId: null,
     ocultarId: null,
     pratica: {
-        operacoes: ["+"],
+        operacoes: new Array("+"),
         sinais: false,
         decimais: false,
         tempo: 15
@@ -44,10 +44,10 @@ function encerrarSessaoTempo() {
 }
 
 function mostrarTela(id) {
-    const telas = [
+    const telas = new Array(
         "tela-menu", "tela-selecao-modos", "tela-historia", "tela-pratica",
         "tela-perfil", "tela-inventario", "tela-loja", "tela-config", "tela-jogo"
-    ];
+    );
     telas.forEach(t => {
         const el = document.getElementById(t);
         if (el) el.classList.add("oculto");
@@ -60,10 +60,16 @@ function voltarAoMenu() {
     pararTimers();
     encerrarSessaoTempo();
     if (typeof esconderLousaTotalmente === "function") esconderLousaTotalmente();
+    if (typeof desativarVisualCisao === "function") desativarVisualCisao();
+    if (typeof desativarVisualRomel === "function") desativarVisualRomel();
     estado.jogoAtivo = false;
     estado.pausado = false;
-    ["modal-pausa", "modal-fim", "modal-config-pratica", "modal-cisao-lousa", "modal-escolha-infinito", "modal-backup-save", "barra-superior"]
-        .forEach(m => { const el = document.getElementById(m); if (el) el.classList.add("oculto"); });
+    const modais = new Array(
+        "modal-pausa", "modal-fim", "modal-config-pratica", "modal-cisao-lousa",
+        "modal-escolha-infinito", "modal-backup-save", "modal-codigo-f10",
+        "modal-novidades", "overlay-intro-boss", "barra-superior", "hud-boss-esq", "hud-boss-dir"
+    );
+    modais.forEach(m => { const el = document.getElementById(m); if (el) el.classList.add("oculto"); });
 
     if (estado.modo === "infinito" && estado.pontuacao > estado.recorde) {
         estado.recorde = estado.pontuacao;
@@ -85,6 +91,8 @@ function abrirSelecaoModos() {
     document.getElementById("barra-superior").classList.remove("oculto");
     document.getElementById("btn-pausar").classList.add("oculto");
     document.getElementById("btn-voltar-topo").classList.remove("oculto");
+    document.getElementById("hud-boss-esq").classList.add("oculto");
+    document.getElementById("hud-boss-dir").classList.add("oculto");
     mostrarTela("tela-selecao-modos");
 }
 
@@ -93,17 +101,20 @@ function prepararTelaJogo() {
     document.getElementById("barra-superior").classList.remove("oculto");
     document.getElementById("btn-pausar").classList.remove("oculto");
     document.getElementById("btn-voltar-topo").classList.add("oculto");
+    document.getElementById("hud-boss-esq").classList.add("oculto");
+    document.getElementById("hud-boss-dir").classList.add("oculto");
     if (typeof resetarLousaParaPartida === "function") resetarLousaParaPartida();
     mostrarTela("tela-jogo");
 }
+
 function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 function randNaoZero(min, max) { let n = 0; while (n === 0) n = randInt(min, max); return n; }
 function fmt(n) { const str = Number.isInteger(n) ? `${n}` : `${Number(n.toFixed(2))}`; return n < 0 ? `(${str})` : str; }
 
 function gerarPorGrau(grau) {
-    let ops = ["+", "-", "*", "/"];
+    let ops = new Array("+", "-", "*", "/");
     let minV = -20, maxV = 25, neg = true;
-    if (grau === 1) { ops = ["+", "-"]; minV = 1; maxV = 15; neg = false; }
+    if (grau === 1) { ops = new Array("+", "-"); minV = 1; maxV = 15; neg = false; }
     else if (grau === 2) { minV = -12; maxV = 15; }
     else if (grau >= 5 && Math.random() < 0.45) {
         const a = randInt(-15, 22), b = randInt(-15, 22), c = randInt(-15, 22);
@@ -131,6 +142,7 @@ function gerarPorGrau(grau) {
 
 function gerarExpressao() {
     if (estado.modo === "pratica") return gerarExpressaoPratica();
+    if (estado.modo === "historia_romel") return gerarExpressaoFase10();
     if (estado.modo === "historia_boss") {
         const q = estado.questoesFase + 1;
         return gerarPorGrau(q <= 3 ? 2 : q <= 6 ? 3 : q <= 8 ? 4 : 5);
@@ -141,7 +153,8 @@ function gerarExpressao() {
 
 function tempoMaximoAtual() {
     if (estado.modo === "pratica") return estado.pratica.tempo;
-    if (estado.modo === "historia_boss" || estado.modo === "infinito_acumulado") return 30;
+    if (estado.modo === "historia_romel") return Math.max(60, estado.tempoRestante);
+    if (estado.modo === "historia_boss" || estado.modo === "infinito_acumulado") return Math.max(30, estado.tempoRestante);
     if (estado.modo === "historia_normal" && (estado.faseAtual === 6 || estado.faseAtual === 7)) return 25;
     if (estado.modo === "historia_normal" && estado.faseAtual >= 8) return 35;
     return Math.max(6, estado.tempoBase - (estado.nivel - 1));
@@ -150,7 +163,7 @@ function tempoMaximoAtual() {
 function proximaPergunta() {
     if (!estado.jogoAtivo || estado.pausado) return;
     pararTimers();
-    if (estado.modo !== "historia_boss" && estado.modo !== "infinito_acumulado") {
+    if (estado.modo !== "historia_boss" && estado.modo !== "infinito_acumulado" && estado.modo !== "historia_romel") {
         estado.tempoRestante = tempoMaximoAtual();
     }
 
@@ -201,13 +214,14 @@ function atualizarCronometro() {
         processarDerrota("O tempo acabou!");
     }
 }
+
 function interpretarNumeroOuFracao(texto) {
     const limpo = texto.trim().replace(",", ".");
     if (limpo.includes("/")) {
         const partes = limpo.split("/");
         if (partes.length === 2) {
-            const num = parseFloat(partes[0]);
-            const den = parseFloat(partes[1]);
+            const num = parseFloat(partes.at(0));
+            const den = parseFloat(partes.at(1));
             if (!isNaN(num) && !isNaN(den) && den !== 0) return num / den;
         }
         return NaN;
@@ -223,7 +237,8 @@ function verificarResposta() {
     if (texto.trim() === "" || isNaN(valor)) { processarDerrota("Entrada invalida! Digite apenas numeros."); return; }
 
     if (Math.abs(valor - estado.resultadoCorreto) < 0.02) {
-        estado.pontuacao += 1;
+        const ganhoPts = (typeof sortearAcertoDuplo === "function" && sortearAcertoDuplo()) ? 2 : 1;
+        estado.pontuacao += ganhoPts;
         if (estado.modo === "pratica") {
             sons.tocar("acerto");
             document.getElementById("lbl-dir").textContent = `ACERTOS: ${estado.pontuacao}`;
@@ -234,18 +249,14 @@ function verificarResposta() {
             processarAcertoTempoAcumulado();
         } else if (estado.modo === "historia_normal") {
             sons.tocar("acerto");
-            estado.questoesFase += 1;
+            estado.questoesFase = Math.min(estado.totalQuestoesFase, estado.questoesFase + ganhoPts);
             document.getElementById("lbl-dir").textContent = `PROGRESSO: ${estado.questoesFase} / ${estado.totalQuestoesFase}`;
             if (estado.questoesFase >= estado.totalQuestoesFase) concluirFaseHistoria();
             else proximaPergunta();
         } else if (estado.modo === "historia_boss") {
-            estado.questoesFase += 1;
-            estado.vidaBoss = Math.max(0, estado.vidaBoss - 10);
-            const bonus = typeof estadoLousa !== "undefined" ? estadoLousa.bonusTempoCisao : 2;
-            estado.tempoRestante = Number((estado.tempoRestante + bonus).toFixed(1));
-            atualizarBossUI();
-            if (estado.vidaBoss <= 0 || estado.questoesFase >= 10) derrotarBoss();
-            else { sons.tocar("dano_boss"); proximaPergunta(); }
+            processarAcertoCisao();
+        } else if (estado.modo === "historia_romel") {
+            processarAcertoFase10();
         }
     } else {
         processarDerrota(`Errado! O resultado era ${estado.resultadoCorreto}.`);
@@ -256,8 +267,8 @@ function pausarJogo() {
     if (!estado.jogoAtivo || estado.pausado) return;
     estado.pausado = true;
     pararTimers();
-    document.getElementById("aviso-pausa").textContent = estado.modo === "historia_boss"
-        ? "Contra Cisao, pausar anula a questao atual sem causar dano nele."
+    document.getElementById("aviso-pausa").textContent = (estado.modo === "historia_boss" || estado.modo === "historia_romel")
+        ? "Contra o Boss, pausar anula a questao atual sem causar dano nele."
         : "Voce perdeu os pontos desta questao. Ao continuar, uma nova conta sera gerada.";
     document.getElementById("modal-pausa").classList.remove("oculto");
 }
@@ -274,14 +285,21 @@ function processarDerrota(motivo) {
     estado.pausado = false;
     encerrarSessaoTempo();
     if (typeof esconderLousaTotalmente === "function") esconderLousaTotalmente();
+    if (typeof desativarVisualCisao === "function") desativarVisualCisao();
+    if (typeof desativarVisualRomel === "function") desativarVisualRomel();
     sons.tocar("erro");
 
     if (estado.modo === "pratica") {
         exibirModalFim("FIM DO TREINO", `${motivo} Voce acertou ${estado.pontuacao} questoes neste treino.`, false, () => iniciarModoPratica(), "TREINAR NOVAMENTE");
         return;
     }
+    if (estado.modo === "historia_romel") {
+        const nomeDerrota = (typeof ESTADO_FASE10 !== "undefined" && ESTADO_FASE10.modoRomelAtivo) ? "ROMEL" : "???";
+        exibirModalFim(`${nomeDerrota} VENCEU!`, `${motivo} Voce acertou ${estado.questoesFase} de 25 questoes.`, true, () => iniciarFase10(), "TENTAR NOVAMENTE");
+        return;
+    }
     if (estado.modo === "historia_boss") {
-        exibirModalFim(obterMensagemBoss(), `${motivo} Voce acertou ${estado.questoesFase} de 10 perguntas contra Cisao.`, true, () => iniciarFaseHistoria(5), "TENTAR NOVAMENTE");
+        exibirModalFim(obterMensagemBoss(), `${motivo} Voce acertou ${estado.questoesFase} de 10 perguntas contra Cisao.`, true, () => iniciarFase5Cisao(), "TENTAR NOVAMENTE");
         return;
     }
     if (estado.modo === "historia_normal") {
