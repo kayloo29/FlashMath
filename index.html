@@ -5,16 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FlashMath</title>
     <link rel="stylesheet" href="design/estilo.css">
+    <link rel="stylesheet" href="design/cisao.css">
+    <link rel="stylesheet" href="design/romel.css">
 </head>
 <body>
 
     <div id="barra-superior" class="barra-topo oculto">
         <button id="btn-pausar" class="btn-amarelo" data-i18n="pausar" onclick="pausarJogo()">PAUSAR (ESC)</button>
+        <div id="hud-boss-esq" class="hud-boss-esq oculto">QUESTAO 1 / 10</div>
+        <div id="hud-boss-dir" class="hud-boss-dir oculto">
+            <div id="titulo-boss-nome" class="txt-roxo" style="font-size: 13px; font-weight: bold;">CISAO (100/100)</div>
+            <div class="barra-hp-topo-box"><div id="barra-hp-boss" class="preenchimento-hp"></div></div>
+        </div>
         <button id="btn-voltar-topo" class="btn-vermelho oculto" style="padding: 10px 16px;" data-i18n="voltar_menu" onclick="voltarAoMenu()">VOLTAR AO MENU</button>
         <button class="btn-vermelho" style="padding: 10px 16px;" data-i18n="sair" onclick="voltarAoMenu()">SAIR</button>
     </div>
 
     <div id="tela-menu" class="tela">
+        <button class="btn-secundario-menu btn-topo-flutuante-esq" onclick="abrirModalNovidades()">NOVIDADES (6ª UPDATE)</button>
+        <div style="position: fixed; top: 16px; right: 16px; z-index: 25; display: flex; align-items: center; gap: 8px;">
+            <button class="btn-secundario-menu" style="padding: 10px 14px; font-size: 12px;" onclick="abrirModalCodigosPromo()">CODIGOS</button>
+            <button class="btn-secundario-menu" style="padding: 10px 14px; font-size: 18px; line-height: 1;" title="Configuracoes" onclick="abrirTelaConfig('controle')">⚙️</button>
+        </div>
+
         <div class="painel-menu">
             <div class="titulo-menu">FLASHMATH</div>
             <div class="subtitulo-menu">Soma  |  Subtracao  |  Multiplicacao  |  Divisao  |  Negativos</div>
@@ -24,7 +37,7 @@
                 <div class="grade-menu-secundario">
                     <button class="btn-grande btn-secundario-menu" data-i18n="perfil" onclick="abrirTelaPerfil()">PERFIL</button>
                     <button class="btn-grande btn-secundario-menu" data-i18n="loja" onclick="abrirTelaLoja()">LOJA</button>
-                    <button class="btn-grande btn-secundario-menu" style="grid-column: span 2;" data-i18n="config" onclick="abrirTelaConfig()">CONFIGURACAO</button>
+                    <button class="btn-grande btn-secundario-menu" style="grid-column: span 2;" data-i18n="aba_creditos" onclick="abrirTelaCreditosDireto()">CREDITOS</button>
                 </div>
             </div>
 
@@ -34,11 +47,37 @@
                 <button class="btn-grande btn-classico-magenta" data-i18n="pratica" onclick="abrirModoPratica()">PRATICA</button>
                 <button class="btn-grande btn-classico-laranja" data-i18n="perfil" onclick="abrirTelaPerfil()">PERFIL</button>
                 <button class="btn-grande btn-classico-dourado" data-i18n="loja" onclick="abrirTelaLoja()">LOJA</button>
-                <button class="btn-grande btn-secundario-menu" style="margin-bottom: 0;" data-i18n="config" onclick="abrirTelaConfig()">CONFIGURACAO</button>
+                <button class="btn-grande btn-secundario-menu" style="margin-bottom: 0;" data-i18n="aba_creditos" onclick="abrirTelaCreditosDireto()">CREDITOS</button>
             </div>
         </div>
     </div>
 
+    <div id="modal-codigos-promo" class="overlay oculto" style="z-index: 45;">
+        <div class="caixa-modal" style="max-width: 520px; border-color: #38bdf8;">
+            <h2 class="txt-ciano" style="font-size: 24px; margin-bottom: 6px;">CODIGOS PROMOCIONAIS</h2>
+            <p style="color: #94a3b8; font-size: 12px; margin-bottom: 12px;">Requer Nivel 5 no perfil. Cada codigo pode ser usado 1 vez por conta:</p>
+            <div id="lista-codigos-disponiveis" style="background: rgba(0,0,0,0.28); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; max-height: 175px; overflow-y: auto;"></div>
+            <input id="inp-codigo-promo" class="campo-resposta" style="width: 260px; font-size: 18px; margin-bottom: 10px; text-transform: uppercase;" type="text" placeholder="DIGITE O CODIGO">
+            <div id="msg-codigo-promo" style="font-size: 12px; font-weight: bold; min-height: 18px; margin-bottom: 12px;"></div>
+            <button class="btn-grande btn-verde" style="font-size: 14px; padding: 12px;" onclick="resgatarCodigoPromo()">RESGATAR CODIGO</button>
+            <button class="btn-grande btn-vermelho" style="font-size: 13px; padding: 10px; margin-bottom: 0;" onclick="document.getElementById('modal-codigos-promo').classList.add('oculto')">FECHAR</button>
+        </div>
+    </div>
+
+    <div id="modal-novidades" class="overlay oculto" style="z-index: 45;">
+        <div class="caixa-modal" style="max-width: 520px; border-color: #38bdf8;">
+            <h2 id="titulo-modal-novidades" class="txt-ciano" style="font-size: 24px; margin-bottom: 8px;">6ª UPDATE — NOVIDADES!</h2>
+            <div id="lista-itens-novidades" style="text-align: left; color: #cbd5e1; font-size: 13px; line-height: 1.6; margin-bottom: 16px;"></div>
+            <div style="font-size: 13px; font-weight: bold; color: #38bdf8; margin-bottom: 10px;">O QUE ACHOU DESTA ATUALIZACAO?</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;">
+                <button class="btn-toggle" style="padding: 10px 6px; font-size: 12px;" onclick="avaliarUpdate('Boa')">BOA</button>
+                <button class="btn-toggle" style="padding: 10px 6px; font-size: 12px;" onclick="avaliarUpdate('Tem como melhorar mais')">TEM COMO MELHORAR</button>
+                <button class="btn-toggle" style="padding: 10px 6px; font-size: 12px;" onclick="avaliarUpdate('Excelente')">EXCELENTE</button>
+            </div>
+            <div id="msg-avaliacao-update" class="txt-verde" style="font-size: 12px; font-weight: bold; min-height: 18px; margin-bottom: 12px;"></div>
+            <button class="btn-grande btn-vermelho" style="font-size: 14px; padding: 11px; margin-bottom: 0;" onclick="document.getElementById('modal-novidades').classList.add('oculto')">FECHAR</button>
+        </div>
+    </div>
     <div id="tela-selecao-modos" class="tela oculto">
         <div class="container-modos">
             <h1 class="txt-ciano" style="font-size: 34px; margin-bottom: 8px;">SELECIONE O MODO DE JOGO</h1>
@@ -59,6 +98,7 @@
             </div>
         </div>
     </div>
+
     <div id="tela-config" class="tela oculto">
         <div class="painel-perfil" style="max-width: 600px;">
             <h1 style="color: #f8fafc; font-size: 28px; margin-bottom: 14px;" data-i18n="titulo_config">CONFIGURACAO</h1>
@@ -121,11 +161,11 @@
         </div>
     </div>
     <div id="tela-loja" class="tela oculto">
-        <div class="painel-loja-claro">
-            <h1 style="color: #0f172a; font-size: 32px; font-weight: 900; letter-spacing: 1px;">LOJA</h1>
-            <div style="display: flex; justify-content: center; gap: 18px; font-size: 13px; font-weight: bold; color: #0284c7; margin-top: 6px;">
-                <span id="loja-saldo-moedas">MOEDAS: 0</span>
-                <span id="loja-saldo-nivel">NIVEL: 1</span>
+        <div class="painel-loja">
+            <h1 class="txt-ciano" style="font-size: 34px; font-weight: 900; letter-spacing: 1px;">LOJA</h1>
+            <div style="display: flex; justify-content: center; gap: 22px; font-size: 14px; font-weight: bold; margin-top: 8px;">
+                <span id="loja-saldo-moedas" class="txt-amarelo">MOEDAS: 0</span>
+                <span id="loja-saldo-nivel" class="txt-ciano">NIVEL: 1</span>
             </div>
             <div class="abas-loja-horizontal">
                 <button id="tab-loja-fases" class="btn-aba-loja ativo" onclick="trocarAbaLoja('fases')">FASES</button>
@@ -225,6 +265,26 @@
                     </div>
                 </div>
             </div>
+
+            <div class="bloco-sinais" style="margin-top: 20px;">
+                <div class="titulo-sinais">REGRAS DE FRACOES E DECIMAIS</div>
+                <div class="grade-sinais">
+                    <div class="card-regra">
+                        <div class="cabecalho-regra">FRACOES (ESSENCIAL)</div>
+                        <div class="linha-regra"><span class="sinal-tag txt-ciano">FRACAO x INTEIRO</span><span class="exemplo-tag">1/5 x 25 = 25/5 = 5</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-ciano">MESMO DENOMINADOR</span><span class="exemplo-tag">1/5 + 2/5 = 3/5</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-amarelo">FRACAO - INTEIRO</span><span class="exemplo-tag">1/5 - 2 = 0.2 - 2 = -1.8</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-verde">MULTIPLICAR FRACOES</span><span class="exemplo-tag">2/3 x 3/4 = 6/12 = 0.5</span></div>
+                    </div>
+                    <div class="card-regra">
+                        <div class="cabecalho-regra">NUMEROS DECIMAIS</div>
+                        <div class="linha-regra"><span class="sinal-tag txt-ciano">SOMA / SUBTRACAO</span><span class="exemplo-tag">2.5 + 1.2 = 3.7</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-verde">DECIMAL x INTEIRO</span><span class="exemplo-tag">0.5 x 6 = 3.0</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-amarelo">DECIMAL x DECIMAL</span><span class="exemplo-tag">0.2 x 0.4 = 0.08</span></div>
+                        <div class="linha-regra"><span class="sinal-tag txt-vermelho">DIVISAO DECIMAL</span><span class="exemplo-tag">2.4 ÷ 2 = 1.2</span></div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -255,13 +315,41 @@
         </div>
     </div>
 
+    <div id="modal-codigo-f10" class="overlay oculto" style="z-index: 40;">
+        <div class="caixa-modal" style="border-color: #38bdf8;">
+            <h2 class="txt-ciano" style="font-size: 26px; margin-bottom: 8px;">FASE 10: ???</h2>
+            <p style="color: #94a3b8; font-size: 13px; margin-bottom: 14px;">Requer Nivel 5 no perfil e o codigo secreto:</p>
+            <input id="inp-codigo-f10" class="campo-resposta" style="width: 220px; font-size: 22px; margin-bottom: 10px; text-transform: uppercase;" type="text" placeholder="CODIGO">
+            <div id="msg-codigo-f10" style="font-size: 12px; font-weight: bold; min-height: 18px; margin-bottom: 14px;"></div>
+            <button class="btn-grande btn-verde" style="font-size: 15px; padding: 12px;" onclick="validarCodigoFase10()">DESBLOQUEAR FASE</button>
+            <button class="btn-grande btn-vermelho" style="font-size: 14px; padding: 10px; margin-bottom: 0;" onclick="document.getElementById('modal-codigo-f10').classList.add('oculto')">CANCELAR</button>
+        </div>
+    </div>
+
+    <div id="overlay-intro-boss" class="overlay-intro-boss oculto">
+        <div id="intro-boss-nome" class="intro-boss-titulo txt-roxo">CISAO</div>
+        <div class="intro-boss-sub">VENCA SE FOR CAPAZ</div>
+    </div>
+
     <div id="tela-jogo" class="tela oculto">
-        <div class="container-jogo">
-            <div id="painel-boss" class="painel-boss oculto">
-                <div class="txt-roxo" style="font-size: 22px; font-weight: bold;">BOSS: CISAO</div>
-                <div id="lbl-hp-boss" style="font-size: 13px; font-weight: bold; margin-top: 6px;">HP DE CISAO: 100 / 100 | QUESTAO 1 / 10</div>
-                <div class="borda-barra"><div id="barra-hp-boss" class="preenchimento-hp"></div></div>
+        <div id="fundo-cisao-efeitos" class="fundo-cisao-efeitos">
+            <div id="cisao-formulas-camada" class="cisao-formulas-camada"></div>
+        </div>
+
+        <div id="fundo-romel-efeitos" class="fundo-romel-efeitos">
+            <div class="romel-rosto-container">
+                <div class="romel-olho"><div class="romel-iris"><div class="romel-pupila"></div></div></div>
+                <div class="romel-olho"><div class="romel-iris"><div class="romel-pupila"></div></div></div>
+                <div class="romel-oculos">
+                    <div class="romel-lente"></div>
+                    <div class="romel-ponte-oculos"></div>
+                    <div class="romel-lente"></div>
+                </div>
             </div>
+            <div id="romel-calculos-camada" class="romel-calculos-camada"></div>
+        </div>
+
+        <div class="container-jogo">
             <div id="placar-normal" class="placar-box">
                 <span id="lbl-esq" class="txt-amarelo">RECORDE: 0</span>
                 <span id="lbl-dir" class="txt-verde">PONTOS: 0</span>
@@ -272,6 +360,8 @@
             <div id="box-barra-tempo" class="borda-barra" style="height: 16px;"><div id="barra-tempo" class="preenchimento-tempo"></div></div>
             <div id="lbl-cronometro" class="txt-vermelho" style="font-size: 18px; font-weight: bold; margin-top: 8px;">15s</div>
             <div class="txt-ciano" style="margin-top: 14px; font-size: 15px;" data-i18n="sua_resposta">Sua resposta:</div>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin: 10px 0 22px 0;">
+                <button type="button" class="btn-secundario-menu" style="padding: 12px 16px; font-size: 20px; min-width: 58px;" onclick="alternarSinalResposta()">+/-</button>
             <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin: 10px 0 22px 0;">
                 <button type="button" class="btn-secundario-menu" style="padding: 12px 16px; font-size: 20px; min-width: 58px;" onclick="alternarSinalResposta()">+/-</button>
                 <input id="txt-resposta" class="campo-resposta" style="margin: 0; width: 200px;" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -327,6 +417,9 @@
     <script src="sistema/modo_tempo_acumulado.js"></script>
     <script src="sistema/modo_pratica.js"></script>
     <script src="sistema/modo_historia.js"></script>
+    <script src="sistema/fase5_cisao.js"></script>
+    <script src="sistema/fase10_romel.js"></script>
+    <script src="sistema/update6.js"></script>
     <script src="sistema/logica.js"></script>
 </body>
 </html>
