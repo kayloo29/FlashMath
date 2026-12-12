@@ -1,0 +1,168 @@
+/* ================= VISUAL EXCLUSIVO: FASE 5 (BOSS CISAO) & INTRO BOSSES ================= */
+.overlay-intro-boss {
+    position: fixed;
+    inset: 0;
+    background-color: #000000;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.intro-boss-titulo {
+    font-size: clamp(46px, 9vw, 84px);
+    font-weight: 900;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    animation: pulsoIntroBoss 1.6s ease-in-out infinite;
+}
+
+.intro-boss-sub {
+    margin-top: 16px;
+    font-size: clamp(16px, 3.2vw, 24px);
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #cbd5e1;
+    text-transform: uppercase;
+}
+
+@keyframes pulsoIntroBoss {
+    0%, 100% { transform: scale(1); opacity: 0.92; }
+    50% { transform: scale(1.04); opacity: 1; }
+}
+
+.fundo-cisao-efeitos {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.fundo-cisao-efeitos.ativo {
+    opacity: 1;
+}
+
+.cisao-rosto-container {
+    position: absolute;
+    top: 11%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 54px;
+    opacity: 0.42;
+    animation: flutuarCisao 4s ease-in-out infinite;
+}
+
+@keyframes flutuarCisao {
+    0%, 100% { transform: translate(-50%, 0px); }
+    50% { transform: translate(-50%, -10px); }
+}
+
+.cisao-olho {
+    position: relative;
+    width: 175px;
+    height: 92px;
+    border: 2.5px solid #a855f7;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, rgba(126, 34, 206, 0.06) 75%);
+    box-shadow: 0 0 24px rgba(168, 85, 247, 0.4), inset 0 0 16px rgba(168, 85, 247, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.cisao-olho::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        0deg,
+        rgba(168, 85, 247, 0.16) 0px,
+        rgba(168, 85, 247, 0.16) 1px,
+        transparent 1px,
+        transparent 4px
+    );
+}
+
+.cisao-iris {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    border: 2.5px dashed #d8b4fe;
+    background: radial-gradient(circle, #7e22ce 30%, #a855f7 65%, transparent 72%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: olharCisao 5.5s ease-in-out infinite;
+}
+
+.cisao-pupila {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: #0b0e14;
+    border: 2px solid #f3e8ff;
+}
+
+@keyframes olharCisao {
+    0%, 100% { transform: translate(0px, 0px); }
+    25% { transform: translate(-22px, 4px); }
+    50% { transform: translate(22px, -3px); }
+    75% { transform: translate(8px, 6px); }
+}
+
+.cisao-oculos {
+    position: absolute;
+    inset: -14px -20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.cisao-lente {
+    width: 210px;
+    height: 118px;
+    border: 4px solid #c084fc;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.14), rgba(168, 85, 247, 0.04));
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.35);
+}
+
+.cisao-ponte-oculos {
+    width: 38px;
+    height: 5px;
+    background-color: #c084fc;
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.45);
+}
+
+.cisao-formulas-camada {
+    position: absolute;
+    inset: 0;
+}
+
+.cisao-formula-item {
+    position: absolute;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: bold;
+    color: rgba(248, 113, 113, 0.32);
+    white-space: nowrap;
+    animation: subirFormulaCisao linear forwards;
+}
+
+@keyframes subirFormulaCisao {
+    0% { transform: translateY(15px); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(-95px); opacity: 0; }
+}

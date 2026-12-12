@@ -1,0 +1,138 @@
+/* ================= VISUAL EXCLUSIVO: FASE 10 (??? -> MODO ROMEL) ================= */
+.fundo-romel-efeitos {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.fundo-romel-efeitos.ativo {
+    opacity: 1;
+}
+
+.romel-rosto-container {
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    opacity: 0.34;
+    animation: flutuarRomel 4s ease-in-out infinite;
+}
+
+@keyframes flutuarRomel {
+    0%, 100% { transform: translate(-50%, 0px); }
+    50% { transform: translate(-50%, -8px); }
+}
+
+.romel-olho {
+    position: relative;
+    width: 118px;
+    height: 62px;
+    border: 2px solid #38bdf8;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(2, 132, 199, 0.05) 75%);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(56, 189, 248, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.romel-olho::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        0deg,
+        rgba(56, 189, 248, 0.14) 0px,
+        rgba(56, 189, 248, 0.14) 1px,
+        transparent 1px,
+        transparent 4px
+    );
+}
+
+.romel-iris {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px dashed #7dd3fc;
+    background: radial-gradient(circle, #0284c7 30%, #38bdf8 65%, transparent 72%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: olharRomel 5.5s ease-in-out infinite;
+}
+
+.romel-pupila {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #0b0e14;
+    border: 1.5px solid #e0f2fe;
+}
+
+@keyframes olharRomel {
+    0%, 100% { transform: translate(0px, 0px); }
+    25% { transform: translate(-14px, 3px); }
+    50% { transform: translate(14px, -2px); }
+    75% { transform: translate(6px, 4px); }
+}
+
+.romel-oculos {
+    position: absolute;
+    inset: -8px -12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.romel-lente {
+    width: 136px;
+    height: 76px;
+    border: 3px solid #7dd3fc;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.12), rgba(56, 189, 248, 0.03));
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+}
+
+.romel-ponte-oculos {
+    width: 24px;
+    height: 4px;
+    background-color: #7dd3fc;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+.romel-calculos-camada {
+    position: absolute;
+    inset: 0;
+}
+
+.romel-calc-item {
+    position: absolute;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    font-weight: bold;
+    color: rgba(56, 189, 248, 0.22);
+    white-space: nowrap;
+    animation: subirCalculoRomel linear forwards;
+}
+
+@keyframes subirCalculoRomel {
+    0% { transform: translateY(15px); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(-75px); opacity: 0; }
+}
+
+#tela-jogo .container-jogo {
+    position: relative;
+    z-index: 5;
+}

@@ -939,3 +939,109 @@ body.cor-neon .btn-aba-loja.ativo {
 body.cor-neon .card-loja-titulo {
     color: #00ffff;
 }
+/* ================= HUD SUPERIOR BOSSES & BOTOES TOPO MENU ================= */
+.hud-boss-esq {
+    font-size: 14px;
+    font-weight: bold;
+    color: #38bdf8;
+    margin-left: 10px;
+    margin-right: auto;
+}
+
+.hud-boss-dir {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-right: 10px;
+    min-width: 185px;
+}
+
+.barra-hp-topo-box {
+    width: 185px;
+    height: 10px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.btn-topo-flutuante-esq {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 25;
+    padding: 10px 14px;
+    font-size: 12px;
+}
+
+.btn-topo-flutuante-dir {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 25;
+    padding: 10px 14px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* ================= TEMAS COMPRADOS NA LOJA (TODAS AS 5 CORES SEM QUADRADO) ================= */
+body.tema-loja-vermelho { background-color: #160507 !important; }
+body.tema-loja-vermelho .painel-menu, body.tema-loja-vermelho .container-jogo {
+    background-color: transparent !important; border: none !important; box-shadow: none !important;
+}
+body.tema-loja-vermelho .painel-loja, body.tema-loja-vermelho .painel-perfil, body.tema-loja-vermelho .caixa-modal,
+body.tema-loja-vermelho .card-modo, body.tema-loja-vermelho .card-stat, body.tema-loja-vermelho .card-loja-item,
+body.tema-loja-vermelho .card-regra, body.tema-loja-vermelho .btn-secundario-menu, body.tema-loja-vermelho .btn-aba-loja, body.tema-loja-vermelho .btn-operacao {
+    background-color: #24080b !important; border-color: #ef4444 !important; color: #fee2e2 !important;
+}
+body.tema-loja-vermelho .titulo-menu, body.tema-loja-vermelho .txt-ciano, body.tema-loja-vermelho .titulo-modo { color: #f87171 !important; }
+body.tema-loja-vermelho .btn-jogar-destaque, body.tema-loja-vermelho .btn-aba-loja.ativo { background-color: #dc2626 !important; border-color: #fca5a5 !important; color: #ffffff !important; }
+
+body.tema-loja-rosa { background-color: #170612 !important; }
+body.tema-loja-rosa .painel-menu, body.tema-loja-rosa .container-jogo {
+    background-color: transparent !important; border: none !important; box-shadow: none !important;
+}
+body.tema-loja-rosa .painel-loja, body.tema-loja-rosa .painel-perfil, body.tema-loja-rosa .caixa-modal,
+body.tema-loja-rosa .card-modo, body.tema-loja-rosa .card-stat, body.tema-loja-rosa .card-loja-item,
+body.tema-loja-rosa .card-regra, body.tema-loja-rosa .btn-secundario-menu, body.tema-loja-rosa .btn-aba-loja, body.tema-loja-rosa .btn-operacao {
+    background-color: #260a1e !important; border-color: #ec4899 !important; color: #fce7f3 !important;
+}
+body.tema-loja-rosa .titulo-menu, body.tema-loja-rosa .txt-ciano, body.tema-loja-rosa .titulo-modo { color: #f472b6 !important; }
+body.tema-loja-rosa .btn-jogar-destaque, body.tema-loja-rosa .btn-aba-loja.ativo { background-color: #db2777 !important; border-color: #f9a8d4 !important; color: #ffffff !important; }
+
+body.tema-loja-amarelo { background-color: #141003 !important; }
+body.tema-loja-amarelo .painel-menu, body.tema-loja-amarelo .container-jogo {
+    background-color: transparent !important; border: none !important; box-shadow: none !important;
+}
+body.tema-loja-amarelo .painel-loja, body.tema-loja-amarelo .painel-perfil, body.tema-loja-amarelo .caixa-modal,
+body.tema-loja-amarelo .card-modo, body.tema-loja-amarelo .card-stat, body.tema-loja-amarelo .card-loja-item,
+body.tema-loja-amarelo .card-regra, body.tema-loja-amarelo .btn-secundario-menu, body.tema-loja-amarelo .btn-aba-loja, body.tema-loja-amarelo .btn-operacao {
+    background-color: #211a05 !important; border-color: #eab308 !important; color: #fef9c3 !important;
+}
+body.tema-loja-amarelo .titulo-menu, body.tema-loja-amarelo .txt-ciano, body.tema-loja-amarelo .titulo-modo { color: #facc15 !important; }
+body.tema-loja-amarelo .btn-jogar-destaque, body.tema-loja-amarelo .btn-aba-loja.ativo { background-color: #ca8a04 !important; border-color: #fde047 !important; color: #ffffff !important; }
+
+body.tema-loja-verde { background-color: #04140c !important; }
+body.tema-loja-verde .painel-menu, body.tema-loja-verde .container-jogo {
+    background-color: transparent !important; border: none !important; box-shadow: none !important;
+}
+body.tema-loja-verde .painel-loja, body.tema-loja-verde .painel-perfil, body.tema-loja-verde .caixa-modal,
+body.tema-loja-verde .card-modo, body.tema-loja-verde .card-stat, body.tema-loja-verde .card-loja-item,
+body.tema-loja-verde .card-regra, body.tema-loja-verde .btn-secundario-menu, body.tema-loja-verde .btn-aba-loja, body.tema-loja-verde .btn-operacao {
+    background-color: #072114 !important; border-color: #22c55e !important; color: #dcfce7 !important;
+}
+body.tema-loja-verde .titulo-menu, body.tema-loja-verde .txt-ciano, body.tema-loja-verde .titulo-modo { color: #4ade80 !important; }
+body.tema-loja-verde .btn-jogar-destaque, body.tema-loja-verde .btn-aba-loja.ativo { background-color: #16a34a !important; border-color: #86efac !important; color: #ffffff !important; }
+
+body.tema-loja-marrom { background-color: #140c06 !important; }
+body.tema-loja-marrom .painel-menu, body.tema-loja-marrom .container-jogo {
+    background-color: transparent !important; border: none !important; box-shadow: none !important;
+}
+body.tema-loja-marrom .painel-loja, body.tema-loja-marrom .painel-perfil, body.tema-loja-marrom .caixa-modal,
+body.tema-loja-marrom .card-modo, body.tema-loja-marrom .card-stat, body.tema-loja-marrom .card-loja-item,
+body.tema-loja-marrom .card-regra, body.tema-loja-marrom .btn-secundario-menu, body.tema-loja-marrom .btn-aba-loja, body.tema-loja-marrom .btn-operacao {
+    background-color: #21140a !important; border-color: #d97706 !important; color: #fef3c7 !important;
+}
+body.tema-loja-marrom .titulo-menu, body.tema-loja-marrom .txt-ciano, body.tema-loja-marrom .titulo-modo { color: #f59e0b !important; }
+body.tema-loja-marrom .btn-jogar-destaque, body.tema-loja-marrom .btn-aba-loja.ativo { background-color: #b45309 !important; border-color: #fcd34d !important; color: #ffffff !important; }
